@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Build public/index.html from public/data/chronology.json (Gifts, webapp 56 of 59). Static, no-JS first. — Sion's Tab agent"""
-import json, html, pathlib, sys
+"""Build public/index.html, public/data/slice-manifest.json and public/sw.js from public/data/chronology.json (Gifts). Static, no-JS first; the page also stands alone on the GitHub Pages fallback."""
+import json, html, pathlib, sys, hashlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 D = json.load(open(ROOT / 'public' / 'data' / 'chronology.json', encoding='utf-8'))
 E = lambda s: html.escape(str(s or ''), quote=True)
@@ -37,6 +37,8 @@ def row(r, i):
             + (f'<p class="chips">{chips}</p>' if chips else '') +
             f'<p class="src"><span class="lab">Our records</span> {src} <span class="seen">— {E(r["seen"])}</span></p></li>')
 n = len(ROWS); cnt = {k: sum(1 for r in ROWS if r.get('gift') == k) for k in GIFT}
+CAT_IDS = sorted({x for r in ROWS for x in r['src']})
+REVIEWED = D.get('reviewed_as_of', 'not stated')
 legend = ''.join(f'<span class="chip" style="--c:{v["colour"]}">{E(v["name"])}</span>' for v in HOLD.values())
 nc = ''.join(f'<li>{E(x)}</li>' for x in D['not_checked'])
 log = ''.join(f'<tr><td>{E(c["version"])}</td><td>{E(c["date"])}</td><td>{E(c["editor"])}</td><td>{E(c["change"])}</td></tr>' for c in D['changelog'])
@@ -53,7 +55,7 @@ page = f"""<!doctype html>
 <meta property="og:description" content="Who held the title and who held the land, side by side, with the recorded gifts marked.">
 <meta property="og:url" content="https://bucklerfamily.estate/gifts/">
 <link rel="alternate" type="application/json" href="data/chronology.json" title="Chronology (data)">
-<script>window.__cedwynLP="/gifts/"</script><script src="/_cedwyn/ghf/ghf-boot.js?v=2.1.30"></script>
+<script>window.__cedwynLP="/gifts/";if(location.hostname==="bucklerfamily.estate"){{var b=document.createElement("script");b.src="/_cedwyn/ghf/ghf-boot.js?v=2.1.30";document.head.appendChild(b);}}</script>
 <meta name="theme-color" content="#f7f5ef" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#16161d" media="(prefers-color-scheme: dark)">
 <style>
@@ -90,6 +92,9 @@ ol.chron{{list-style:none;margin:0;padding:0}}
 table{{border-collapse:collapse;width:100%;font-size:13px}}td,th{{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}}
 [hidden]{{display:none!important}}
 @media(max-width:330px){{.tc{{grid-template-columns:1fr}}.tc>div+div{{padding-left:0}}}}
+.ctl input{{font:inherit;font-size:14px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);min-width:min(16rem,100%)}}
+:focus-visible{{outline:3px solid var(--acc);outline-offset:2px}}.ev:target{{box-shadow:inset 0 0 0 3px var(--acc)}}
+@media print{{.ctl,.key{{display:none}}body{{background:#fff}}.ev{{break-inside:avoid}}}}
 </style>
 </head>
 <body>
@@ -97,10 +102,11 @@ table{{border-collapse:collapse;width:100%;font-size:13px}}td,th{{border-bottom:
 <h1>Gifts</h1>
 <p class="lede">Title and custody of Parcels A, B and C at Tŷ Mawr (Great House), Llandough, 1877 onwards: who held the title and who held the land, side by side, in one chronology. Every transfer recorded as a gift, or with no price stated, is marked, and so is every transfer whose price we have not seen.</p>
 <p class="muted">Parcels: A = the house parcel (A1 the north woods, A2 the house and garden); B = the meadow; C = the green (village green VG41). Bute and Cardiff Corporation, Daniel Thomas &amp; Son, Mountjoy Ltd, Western Ground Rents, BP and the Williams family are drawn as one continuous band: their hand-offs run into one another with no dividing line. Later holders sit outside the band.</p>
-<div class="stats"><div class="stat"><b>{n}</b>dated rows</div><div class="stat"><b>{cnt['recorded']}</b>gift recorded</div><div class="stat"><b>{cnt['noprice']}</b>no price stated</div><div class="stat"><b>{cnt['unchecked']}</b>price not checked</div></div>
+<p class="muted">Reviewed as at {E(REVIEWED)}. {E(D.get('registry_note',''))}</p>
+<div class="stats"><div class="stat"><b>{n}</b>dated rows</div><div class="stat"><b>{cnt['recorded']}</b>gift recorded</div><div class="stat"><b>{cnt['noprice']}</b>no price stated</div><div class="stat"><b>{cnt['unchecked']}</b>price not checked</div><div class="stat"><b>{len(D['not_checked'])}</b>not-checked items</div><div class="stat"><b>{len(CAT_IDS)}</b>catalogue records linked</div></div>
 <ul class="key"><li><span style="color:var(--gold)">●</span> Gift (recorded)</li><li>◐ No price stated</li><li>○ Consideration not checked</li><li>– No transfer on the record</li></ul>
 <p class="chips">{legend}</p>
-<div class="ctl" id="ctl" hidden><button data-p="all" aria-pressed="true">All</button><button data-p="A">A</button><button data-p="A1">A1</button><button data-p="A2">A2</button><button data-p="B">B</button><button data-p="C">C</button><button data-g="1" aria-pressed="false">Gift markers only</button></div>
+<div class="ctl" id="ctl" hidden><input id="q" type="search" placeholder="Search rows, holders, records" aria-label="Search rows"><button data-p="all" aria-pressed="true">All</button><button data-p="A">A</button><button data-p="A1">A1</button><button data-p="A2">A2</button><button data-p="B">B</button><button data-p="C">C</button><button data-g="1" aria-pressed="false">Gift markers only</button><span class="muted" id="shown" aria-live="polite"></span></div>
 <ol class="chron" id="chron">
 {''.join(row(r, i) for i, r in enumerate(ROWS))}
 </ol>
@@ -108,16 +114,35 @@ table{{border-collapse:collapse;width:100%;font-size:13px}}td,th{{border-bottom:
 <div class="interp"><p>{E(D['interpretation'])}</p></div>
 <h2>Not checked</h2>
 <ul>{nc}</ul>
-<p class="muted">Each record link opens our own catalogue entry. The chronology as data: <a href="data/chronology.json">data/chronology.json</a>. Interpretation boxes are our reading of the evidence, not findings of any court or authority.</p>
+<p class="muted">Each record link opens our own catalogue entry. The chronology as data: <a href="data/chronology.json">data/chronology.json</a>; the catalogue slice manifest, listing every linked record ID: <a href="data/slice-manifest.json">data/slice-manifest.json</a>. Fallback copy: <a href="{E(D.get('fallback',{}).get('github_pages_url',''))}">GitHub Pages mirror</a> ({E(D.get('fallback',{}).get('status',''))}) Interpretation boxes are our reading of the evidence, not findings of any court or authority.</p>
 <details><summary>Version {E(D['version'])} · change log</summary><table><thead><tr><th>Version</th><th>Date (UTC)</th><th>Editor</th><th>Change</th></tr></thead><tbody>{log}</tbody></table><p class="muted">Version {E(D['version'])} is free to read.</p></details>
 </main>
 <script>
 (function(){{var c=document.getElementById('ctl');if(!c)return;c.hidden=false;var p='all',g=false,li=[].slice.call(document.querySelectorAll('#chron>li'));
-function run(){{li.forEach(function(e){{var tags=(e.getAttribute('data-parcels')||'').split(' ');var okp=p==='all'||tags.indexOf(p)>=0||(p==='A'&&(tags.indexOf('A1')>=0||tags.indexOf('A2')>=0));var okg=!g||/isgift-/.test(e.className);e.hidden=!(okp&&okg);}});}}
-c.addEventListener('click',function(ev){{var b=ev.target.closest('button');if(!b)return;if(b.dataset.g){{g=!g;b.setAttribute('aria-pressed',g);}}else{{p=b.dataset.p;[].forEach.call(c.querySelectorAll('button[data-p]'),function(x){{x.setAttribute('aria-pressed',x===b);}});}}run();}});}})();
+function run(){{var q=(document.getElementById('q').value||'').toLowerCase();var shown=0;li.forEach(function(e){{var tags=(e.getAttribute('data-parcels')||'').split(' ');var okp=p==='all'||tags.indexOf(p)>=0||(p==='A'&&(tags.indexOf('A1')>=0||tags.indexOf('A2')>=0));var okg=!g||/isgift-/.test(e.className);var okq=!q||e.textContent.toLowerCase().indexOf(q)>=0;e.hidden=!(okp&&okg&&okq);if(!e.hidden)shown++;}});document.getElementById('shown').textContent=shown+' of '+li.length+' rows shown';}}
+document.getElementById('q').addEventListener('input',run);run();c.addEventListener('click',function(ev){{var b=ev.target.closest('button');if(!b)return;if(b.dataset.g){{g=!g;b.setAttribute('aria-pressed',g);}}else{{p=b.dataset.p;[].forEach.call(c.querySelectorAll('button[data-p]'),function(x){{x.setAttribute('aria-pressed',x===b);}});}}run();}});}})();
 </script>
+<script>if("serviceWorker" in navigator){{navigator.serviceWorker.register("sw.js").catch(function(){{}});}}</script>
 </body>
 </html>
 """
 out = ROOT / 'public' / 'index.html'
 out.write_text(page, encoding='utf-8'); print('wrote', out, len(page))
+
+raw = (ROOT / 'public' / 'data' / 'chronology.json').read_bytes()
+manifest = {
+ 'app': D['app'], 'version': D['version'], 'reviewed_as_of': REVIEWED,
+ 'central_database': D.get('catalogue_slice', {}).get('central_database'),
+ 'slice_file': 'data/chronology.json', 'slice_sha256': hashlib.sha256(raw).hexdigest(),
+ 'rows': n, 'gift_counts': cnt, 'not_checked_items': len(D['not_checked']),
+ 'catalogue_record_ids': CAT_IDS, 'catalogue_records_linked': len(CAT_IDS),
+ 'holders': sorted(HOLD), 'fallback': D.get('fallback'),
+ 'reconstruction': 'This slice holds only what pertains to Gifts. The union of every webapp slice manifest lists the catalogue record IDs each webapp draws from the centre, so the centre can be reconstructed from the slices if it is ever lost; record text itself stays in the central catalogue, not duplicated here.',
+}
+mp = ROOT / 'public' / 'data' / 'slice-manifest.json'
+mp.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8'); print('wrote', mp)
+sw = 'const CACHE="gifts-' + D['version'] + '";const CORE=["./","index.html","data/chronology.json","data/slice-manifest.json"];\n'
+sw += 'self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});\n'
+sw += 'self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});\n'
+sw += 'self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;e.respondWith(fetch(e.request).then(r=>{const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return r}).catch(()=>caches.match(e.request)))});\n'
+(ROOT / 'public' / 'sw.js').write_text(sw, encoding='utf-8'); print('wrote sw.js')
