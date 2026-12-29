@@ -1,10 +1,10 @@
 {
   "app": "gifts",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "reviewed_as_of": "2026-12-29",
   "central_database": "https://bucklerfamily.estate/catalogue/",
   "slice_file": "data/chronology.json",
-  "slice_sha256": "c4563723ecff5946428ab65e14d1f976a8025faf5eb86268a83dd2fd4088de37",
+  "slice_sha256": "6d090f306e13af42990dc2055b123f6ded4b743d48e9995e8baa2bcf0ed06c86",
   "rows": 32,
   "gift_counts": {
     "recorded": 4,

@@ -58,7 +58,10 @@ TILES = [
  ('notchecked', len(D['not_checked']), 'not-checked items', 'notchecked', ''),
  ('records', len(CAT_IDS), 'catalogue records linked', 'all', ''),
 ]
-tiles = ''.join(f'<button class="tile t-{k}" data-sel="{sel}" data-val="{E(v)}"><b>{num}</b><span>{lab}</span></button>' for k, num, lab, sel, v in TILES)
+def _pct(num):
+    try: return max(4,min(100,round(100*float(num)/max(n,1))))
+    except Exception: return 100
+tiles = ''.join(f'<button class="tile t-{k}" data-sel="{sel}" data-val="{E(v)}" style="--p:{_pct(num)}"><span class="ring"><b>{num}</b></span><span>{lab}</span></button>' for k, num, lab, sel, v in TILES)
 def bars(counter, sel):
     mx = max(counter.values()) if counter else 1
     return ''.join(f'<button class="bar" data-sel="{sel}" data-val="{E(k)}"><span class="bl">{E(k)}</span><span class="bt"><i style="width:{round(100*v/mx)}%"></i></span><b>{v}</b></button>' for k, v in counter.most_common())
@@ -120,7 +123,12 @@ table{{border-collapse:collapse;width:100%;font-size:13px}}td,th{{border-bottom:
 @media print{{.ctl,.key,.dash,#infoBtn{{display:none}}body{{background:#fff}}.ev{{break-inside:avoid}}}}
 .dash{{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}}@media(min-width:560px){{.dash{{grid-template-columns:repeat(4,1fr)}}}}
 .tile{{font:inherit;text-align:left;cursor:pointer;color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:12px;background:linear-gradient(160deg,color-mix(in srgb,var(--card) 82%,#fff),var(--card));box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 55%,transparent),0 2px 8px var(--line)}}
-.tile b{{display:block;font-size:1.7rem;line-height:1.1}}.tile span{{font-size:13px;color:var(--mut)}}
+.tile{{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}}
+.ring{{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--gold) calc(var(--p)*1%),color-mix(in srgb,var(--line) 60%,transparent) 0);box-shadow:inset 0 2px 6px rgb(0 0 0/.18),0 2px 8px var(--line)}}
+.ring b{{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,color-mix(in srgb,var(--card) 80%,#fff),var(--card));font-size:1.45rem;line-height:1}}
+.tile>span:last-child{{font-size:13px;color:var(--mut)}}
+.dash{{grid-template-columns:repeat(2,1fr)}}@media(min-width:560px){{.dash{{grid-template-columns:repeat(4,1fr)}}}}
+h1{{text-align:center}}
 .t-recorded{{border:2px solid var(--gold);background:linear-gradient(160deg,var(--goldbg),var(--card))}}
 .bars{{display:grid;gap:6px;margin:8px 0 14px}}@media(min-width:560px){{.bars{{grid-template-columns:1fr 1fr}}}}
 .bar{{font:inherit;cursor:pointer;color:var(--fg);display:grid;grid-template-columns:minmax(7rem,40%) 1fr 2rem;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;text-align:left}}
@@ -135,27 +143,22 @@ dialog::backdrop{{background:rgb(0 0 0/.45)}}dialog .ev{{margin:8px 0;border:1px
 <body>
 <main id="top">
 <button id="infoBtn" aria-label="What this page is and does" title="What this page is and does">i</button><h1>Gifts</h1>
-<p class="lede">Title and custody of Parcels A, B and C at Tŷ Mawr (Great House), Llandough, c.1570 onwards: who held the title and who held the land, side by side, in one chronology. Every transfer recorded as a gift, or with no price stated, is marked, and so is every transfer whose price we have not seen.</p>
-<p class="muted">Parcels: A = the house parcel (A1 the north woods, A2 the house and garden); B = the meadow; C = the green (village green VG41). Bute and Cardiff Corporation, Daniel Thomas &amp; Son, Mountjoy Ltd, Western Ground Rents, BP and the Williams family are drawn as one continuous band: their hand-offs run into one another with no dividing line. Later holders sit outside the band.</p>
-<p class="muted">Reviewed as at {E(REVIEWED)}. Tap a tile or bar for its rows.</p>
 <div class="dash">{tiles}</div>
 <h2>By kind</h2><div class="bars">{kindbars}</div>
 <h2>Who it went to</h2><div class="bars">{tobars}</div>
-<ul class="key"><li><span style="color:var(--gold)">●</span> Gift (recorded)</li><li>◐ No price stated</li><li>○ Consideration not checked</li><li>– No transfer on the record</li></ul>
-<p class="chips">{legend}</p>
-<div class="ctl" id="ctl" hidden><input id="q" type="search" placeholder="Search rows, holders, records" aria-label="Search rows"><button data-p="all" aria-pressed="true">All</button><button data-p="A">A</button><button data-p="A1">A1</button><button data-p="A2">A2</button><button data-p="B">B</button><button data-p="C">C</button><button data-g="1" aria-pressed="false">Gift markers only</button><span class="muted" id="shown" aria-live="polite"></span></div>
+<div class="bars"><button class="bar" data-sel="interp" data-val=""><span class="bl">Interpretation</span><span class="bt"><i style="width:100%"></i></span><b>›</b></button><button class="bar" data-sel="notchecked" data-val=""><span class="bl">Not checked</span><span class="bt"><i style="width:{round(100*len(D['not_checked'])/max(n,1))}%"></i></span><b>{len(D['not_checked'])}</b></button></div>
+<div hidden>
+<div class="ctl" id="ctl"><input id="q" type="search" placeholder="Search rows, holders, records" aria-label="Search rows"><span class="muted" id="shown" aria-live="polite"></span></div>
 <ol class="chron" id="chron">
 {''.join(row(r, i) for i, r in enumerate(ROWS))}
 </ol>
-<h2>Interpretation</h2>
-<div class="interp"><p>{E(D['interpretation'])}</p></div>
-<h2>Not checked</h2>
+<div class="interp" id="interp"><p>{E(D['interpretation'])}</p></div>
 <ul id="ncList">{nc}</ul>
-<p class="muted">Each record link opens our own catalogue entry. The chronology as data: <a href="data/chronology.json">data/chronology.json</a>; the catalogue slice manifest, listing every linked record ID: <a href="data/slice-manifest.json">data/slice-manifest.json</a>. Fallback copy: <a href="{E(D.get('fallback',{}).get('github_pages_url',''))}">GitHub Pages mirror</a> ({E(D.get('fallback',{}).get('status',''))}) Interpretation boxes are our reading of the evidence, not findings of any court or authority.</p>
-<details><summary>Version {E(D['version'])} · change log</summary><table><thead><tr><th>Version</th><th>Date (UTC)</th><th>Editor</th><th>Change</th></tr></thead><tbody>{log}</tbody></table><p class="muted">Version {E(D['version'])} is free to read.</p></details>
+<div id="about"><p>Every gift of land in this story, counted: transfers recorded as gifts, estates left on death to Bute, Cardiff Corporation and others, transfers with no price stated, and transfers whose price we have not seen. Tap a gauge or bar for its rows. A lead is labelled a lead; only what a record proves is counted as a gift.</p><p>Parcels: A = the house parcel (A1 the north woods, A2 the house and garden); B = the meadow; C = the green (village green VG41). Title and custody of Parcels A, B and C at Tŷ Mawr (Great House), Llandough, c.1570 onwards.</p><p>Reviewed as at {E(REVIEWED)}. Version {E(D['version'])}.</p><p>Each record link opens our own catalogue entry. The chronology as data: <a href="data/chronology.json">data/chronology.json</a>; the catalogue slice manifest, listing every linked record ID: <a href="data/slice-manifest.json">data/slice-manifest.json</a>. Fallback copy: <a href="{E(D.get('fallback',{}).get('github_pages_url',''))}">GitHub Pages mirror</a> ({E(D.get('fallback',{}).get('status',''))}) Interpretation is our reading of the evidence, not findings of any court or authority.</p><table><thead><tr><th>Version</th><th>Date (UTC)</th><th>Editor</th><th>Change</th></tr></thead><tbody>{log}</tbody></table><p class="muted">Version {E(D['version'])} is free to read.</p></div>
+</div>
 </main>
 <script>
-(function(){{var c=document.getElementById('ctl');if(!c)return;c.hidden=false;var p='all',g=false,li=[].slice.call(document.querySelectorAll('#chron>li'));
+(function(){{var c=document.getElementById('ctl');if(!c)return;var p='all',g=false,li=[].slice.call(document.querySelectorAll('#chron>li'));
 function run(){{var q=(document.getElementById('q').value||'').toLowerCase();var shown=0;li.forEach(function(e){{var tags=(e.getAttribute('data-parcels')||'').split(' ');var okp=p==='all'||tags.indexOf(p)>=0||(p==='A'&&(tags.indexOf('A1')>=0||tags.indexOf('A2')>=0));var okg=!g||/isgift-/.test(e.className);var okq=!q||e.textContent.toLowerCase().indexOf(q)>=0;e.hidden=!(okp&&okg&&okq);if(!e.hidden)shown++;}});document.getElementById('shown').textContent=shown+' of '+li.length+' rows shown';}}
 document.getElementById('q').addEventListener('input',run);run();c.addEventListener('click',function(ev){{var b=ev.target.closest('button');if(!b)return;if(b.dataset.g){{g=!g;b.setAttribute('aria-pressed',g);}}else{{p=b.dataset.p;[].forEach.call(c.querySelectorAll('button[data-p]'),function(x){{x.setAttribute('aria-pressed',x===b);}});}}run();}});}})();
 </script>
@@ -165,7 +168,7 @@ document.getElementById('q').addEventListener('input',run);run();c.addEventListe
 var rows=[].slice.call(document.querySelectorAll('#chron>li'));
 var KINDL={{'Gift':'gift','Estate on death':'estate-death','Price not checked':'unchecked','Sale':'sale'}};
 function open(title,list,html){{mt.textContent=title;mb.innerHTML=html||'';if(list){{var ol=document.createElement('ol');ol.className='chron';
-list.forEach(function(r){{var c=r.cloneNode(true);c.hidden=false;c.removeAttribute('id');ol.appendChild(c);}});mb.appendChild(ol);
+list.forEach(function(r){{var c=r.cloneNode(true);c.removeAttribute('id');ol.appendChild(c);}});mb.appendChild(ol);
 if(!list.length)mb.innerHTML='<p>No rows.</p>';}}if(dlg.showModal)dlg.showModal();}}
 document.getElementById('dclose').addEventListener('click',function(){{dlg.close();}});
 dlg.addEventListener('click',function(e){{if(e.target===dlg)dlg.close();}});
@@ -174,6 +177,7 @@ document.getElementById('infoBtn').addEventListener('click',function(){{open('Wh
 document.querySelectorAll('[data-sel]').forEach(function(el){{el.addEventListener('click',function(){{
 var sel=el.dataset.sel,val=el.dataset.val,label=el.textContent.replace(/\s+/g,' ').trim();
 if(sel==='notchecked'){{open('Not checked',null,document.getElementById('ncList').outerHTML);return;}}
+if(sel==='interp'){{open('Interpretation',null,document.getElementById('interp').outerHTML);return;}}
 var list=rows.filter(function(r){{
  if(sel==='all')return true;
  if(sel==='acres')return r.dataset.gift==='recorded';
