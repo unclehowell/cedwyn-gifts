@@ -1,10 +1,10 @@
 {
   "app": "gifts",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "reviewed_as_of": "2026-12-29",
   "central_database": "https://bucklerfamily.estate/catalogue/",
   "slice_file": "data/chronology.json",
-  "slice_sha256": "6d090f306e13af42990dc2055b123f6ded4b743d48e9995e8baa2bcf0ed06c86",
+  "slice_sha256": "b7175eb964db38fc6da50d624ff7b9e0cc31b89cdb6595ed16863e4a6dd47f8a",
   "rows": 32,
   "gift_counts": {
     "recorded": 4,
@@ -119,5 +119,18 @@
     "github_pages_url": "https://unclehowell.github.io/cedwyn-gifts/public/",
     "status": "Prepared, not yet enabled: that address returned 404 when checked on 27 Dec 2026. Enable GitHub Pages for this repository (main branch, root) in the single approval bundle, then verify the rendered fallback before calling it live. A root index.html redirect to public/ is included."
   },
-  "reconstruction": "This slice holds only what pertains to Gifts. The union of every webapp slice manifest lists the catalogue record IDs each webapp draws from the centre, so the centre can be reconstructed from the slices if it is ever lost; record text itself stays in the central catalogue, not duplicated here."
+  "reconstruction": "This slice holds only what pertains to Gifts. The union of every webapp slice manifest lists the catalogue record IDs each webapp draws from the centre, so the centre can be reconstructed from the slices if it is ever lost; record text itself stays in the central catalogue, not duplicated here.",
+  "dual_db": {
+    "flag": "off",
+    "catalogue_records": 72,
+    "kissed_frogs_records": 0,
+    "deduped": 0,
+    "union_records": 72,
+    "reconciliation": "catalogue + quarantine - deduped = union",
+    "source_db_values": [
+      "catalogue",
+      "kissed_frogs"
+    ],
+    "kissed_frogs_slice": "data/slice.kissed-frogs.json"
+  }
 }

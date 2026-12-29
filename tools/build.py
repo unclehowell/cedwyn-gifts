@@ -205,6 +205,14 @@ manifest = {
  'holders': sorted(HOLD), 'fallback': D.get('fallback'),
  'reconstruction': 'This slice holds only what pertains to Gifts. The union of every webapp slice manifest lists the catalogue record IDs each webapp draws from the centre, so the centre can be reconstructed from the slices if it is ever lost; record text itself stays in the central catalogue, not duplicated here.',
 }
+# Dual-DB federation (additive, flag off by default): Kissed Frogs quarantine slice beside catalogue slice.
+kf = {'app': D['app'], 'version': D['version'], 'source_db': 'kissed_frogs', 'record_status': 'kissed-frogs-quarantine',
+ 'dual_db_flag': D.get('dual_db', {}).get('flag', 'off'), 'records': [], 'record_ids': [], 'records_linked': 0,
+ 'note': 'Quarantine slice: records outside Parcel A/B/A1/C root-title scope. Empty until centre schema parity + backfill; status explicit, never silently mixed with catalogue evidence. Dedupe by record ID, catalogue wins.'}
+(ROOT / 'public' / 'data' / 'slice.kissed-frogs.json').write_text(json.dumps(kf, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+manifest['dual_db'] = {'flag': kf['dual_db_flag'], 'catalogue_records': len(CAT_IDS), 'kissed_frogs_records': 0,
+ 'deduped': 0, 'union_records': len(CAT_IDS), 'reconciliation': 'catalogue + quarantine - deduped = union',
+ 'source_db_values': ['catalogue', 'kissed_frogs'], 'kissed_frogs_slice': 'data/slice.kissed-frogs.json'}
 mp = ROOT / 'public' / 'data' / 'slice-manifest.json'
 mp.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8'); print('wrote', mp)
 sw = 'const CACHE="gifts-' + D['version'] + '";const CORE=["./","index.html","data/chronology.json","data/slice-manifest.json"];\n'

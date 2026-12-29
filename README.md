@@ -34,7 +34,7 @@ Gift markers: ● recorded as a gift (or for a nominal sum) · ◐ no price stat
 ## Change log
 | Version | Date | Change |
 |---|---|---|
-| 0.3.0 | 2026-12-29 | Dashboard lock: gauges and bars only on landing, labels only, all text in modals on selection. |
+| 0.3.1 | 2026-12-29 | Dashboard lock: gauges and bars only on landing, labels only, all text in modals on selection. |
 | 0.2.0 | 2026-12-29 | Dashboard of land gifted (tiles and bars by kind and recipient, modal rows, info icon); chronology extended to c.1570 with estates left on death: Herbert gift to Vaughan, Vaughan sale to Mathews, Williams of Caerphilly estate to Bute (1870), Alfred Thomas estate to Cardiff Corporation (1927); 1955/1994/VG41 leads labelled. |
 | 0.1.0 | 2026-12-27 | Prepared, not live until rendered page verified: reviewed-as-of date, stale slot count removed, 1877/c.1928 wording corrected, search, slice manifest, client cache, GitHub Pages fallback prepared (not yet enabled), flywheel check. |
 | 0.0.1 | 2026-11-10 | First release (takes slot 56, was coming-soon-56). |

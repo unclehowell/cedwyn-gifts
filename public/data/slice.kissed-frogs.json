@@ -1,0 +1,11 @@
+{
+  "app": "gifts",
+  "version": "0.3.1",
+  "source_db": "kissed_frogs",
+  "record_status": "kissed-frogs-quarantine",
+  "dual_db_flag": "off",
+  "records": [],
+  "record_ids": [],
+  "records_linked": 0,
+  "note": "Quarantine slice: records outside Parcel A/B/A1/C root-title scope. Empty until centre schema parity + backfill; status explicit, never silently mixed with catalogue evidence. Dedupe by record ID, catalogue wins."
+}
