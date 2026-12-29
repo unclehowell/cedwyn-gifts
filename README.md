@@ -2,14 +2,14 @@
 
 Served at https://bucklerfamily.estate/gifts/ (the estate build reads this repository's `main`, folder `public/`).
 Registry count is unresolved in our records (59 vs 71; this page has been numbered both 66 and 67), so no slot
-count is shown until the registry is reconciled. Reviewed as at 27 Dec 2026.
+count is shown until the registry is reconciled. Reviewed as at 29 Dec 2026.
 
 Fallback: https://unclehowell.github.io/cedwyn-gifts/public/ — prepared, not yet enabled (404 checked
 27 Dec 2026). Enable GitHub Pages for this repository (main branch, root; the root `index.html` redirects to
 `public/`) and verify the rendered fallback before calling it live. The page stands alone there: the shared
 estate header script loads only on bucklerfamily.estate.
 
-One chronology, 1877 onwards, of the known title chain and custody of Parcels A (A1 north woods, A2 house and garden), B (meadow) and C (the green, VG41) at Tŷ Mawr (Great House), Llandough. Title (freeholder) and custody (tenant / occupier) sit side by side. Bute and Cardiff Corporation, Daniel Thomas & Son, Mountjoy Ltd, Western Ground Rents, BP and the Williams family are drawn as one continuous band with no dividing line between their hand-offs.
+Dashboard of land gifted plus one chronology, c.1570 onwards, of the known title chain and custody of Parcels A (A1 north woods, A2 house and garden), B (meadow) and C (the green, VG41) at Tŷ Mawr (Great House), Llandough. Title (freeholder) and custody (tenant / occupier) sit side by side. Bute and Cardiff Corporation, Daniel Thomas & Son, Mountjoy Ltd, Western Ground Rents, BP and the Williams family are drawn as one continuous band with no dividing line between their hand-offs.
 
 Gift markers: ● recorded as a gift (or for a nominal sum) · ◐ no price stated in the source · ○ consideration not checked · – no transfer on the record.
 
@@ -34,6 +34,7 @@ Gift markers: ● recorded as a gift (or for a nominal sum) · ◐ no price stat
 ## Change log
 | Version | Date | Change |
 |---|---|---|
+| 0.2.0 | 2026-12-29 | Dashboard of land gifted (tiles and bars by kind and recipient, modal rows, info icon); chronology extended to c.1570 with estates left on death: Herbert gift to Vaughan, Vaughan sale to Mathews, Williams of Caerphilly estate to Bute (1870), Alfred Thomas estate to Cardiff Corporation (1927); 1955/1994/VG41 leads labelled. |
 | 0.1.0 | 2026-12-27 | Prepared, not live until rendered page verified: reviewed-as-of date, stale slot count removed, 1877/c.1928 wording corrected, search, slice manifest, client cache, GitHub Pages fallback prepared (not yet enabled), flywheel check. |
 | 0.0.1 | 2026-11-10 | First release (takes slot 56, was coming-soon-56). |
 

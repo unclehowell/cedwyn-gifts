@@ -23,14 +23,14 @@ for r in rows:
     for h in r.get('band', []):
         if h not in D['holders']:
             fails.append(f"unknown holder {h} on {r['sort']}")
-    if not r['src'] or any(not re.fullmatch(r'(EV|MR|MED)-\d{4}', s) for s in r['src']):
+    if (not r['src'] and not r.get('ext_sources')) or any(not re.fullmatch(r'(EV|MR|MED)-\d{4}', s) for s in r['src']):
         fails.append(f"bad catalogue record IDs on {r['sort']}: {r['src']}")
     for field in ('date', 'event', 'title', 'custody', 'parcels', 'seen'):
         if not str(r.get(field, '')).strip():
             fails.append(f"empty {field} on {r['sort']}")
 
 cnt = collections.Counter(r.get('gift') for r in rows)
-if f"{cnt['unchecked']} grants" not in D['interpretation']:
+if f"{cnt['unchecked']} grants" not in D['interpretation'] or f"{cnt['recorded']} transfers are recorded as gifts or estates" not in D['interpretation']:
     fails.append('interpretation does not quote the current unchecked count')
 ids = sorted({s for r in rows for s in r['src']})
 
