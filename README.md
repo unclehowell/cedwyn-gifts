@@ -20,6 +20,7 @@ Gift markers: ● recorded as a gift (or for a nominal sum) · ◐ no price stat
 - `public/data/slice-manifest.json` — this webapp's catalogue slice manifest: every catalogue record ID the rows draw from the central catalogue, row and gift-marker counts, and a hash of the slice. The centre stays the catalogue; this slice holds only what pertains to Gifts, with no record text duplicated. The union of all webapp slice manifests is what would reconstruct the centre if it were ever lost.
 
 - `tools/check.py` — the Gifts flywheel check. Run it after every edit: row order, record IDs, gift markers, counts quoted in the interpretation, manifest freshness, fallback redirect, and review-date staleness (fails after 45 days).
+- `tools/check_alignment.py` — the version alignment check. Run it after `tools/build.py` and `tools/check.py`: the version string and the change log must agree across README, chronology, manifest, Kissed Frogs slice, built page and service worker.
 - `public/index.html` — the built page.
 
 ## Rules for editors (human or agent)
@@ -34,7 +35,9 @@ Gift markers: ● recorded as a gift (or for a nominal sum) · ◐ no price stat
 ## Change log
 | Version | Date | Change |
 |---|---|---|
-| 0.3.1 | 2026-12-29 | Dashboard lock: gauges and bars only on landing, labels only, all text in modals on selection. |
+| 0.3.2 | 2027-01-01 | Docs only: README change log corrected to match the version history (0.3.1 is dual-DB federation, flag off; 0.3.0 was dashboard lock); version alignment check added. No routing, feature or Pages change. |
+| 0.3.1 | 2026-12-29 | Dual central database federation, additive only, flag off: Kissed Frogs quarantine slice beside catalogue slice, source_db/record_status fields in manifest, counts reconciliation. Landing unchanged while flag off. |
+| 0.3.0 | 2026-12-29 | Dashboard lock: gauges and bars only on landing, labels only, all text in modals on selection. |
 | 0.2.0 | 2026-12-29 | Dashboard of land gifted (tiles and bars by kind and recipient, modal rows, info icon); chronology extended to c.1570 with estates left on death: Herbert gift to Vaughan, Vaughan sale to Mathews, Williams of Caerphilly estate to Bute (1870), Alfred Thomas estate to Cardiff Corporation (1927); 1955/1994/VG41 leads labelled. |
 | 0.1.0 | 2026-12-27 | Prepared, not live until rendered page verified: reviewed-as-of date, stale slot count removed, 1877/c.1928 wording corrected, search, slice manifest, client cache, GitHub Pages fallback prepared (not yet enabled), flywheel check. |
 | 0.0.1 | 2026-11-10 | First release (takes slot 56, was coming-soon-56). |
