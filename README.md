@@ -22,6 +22,7 @@ Gift markers: ● recorded as a gift (or for a nominal sum) · ◐ no price stat
 - `tools/check.py` — the Gifts flywheel check. Run it after every edit: row order, record IDs, gift markers, counts quoted in the interpretation, manifest freshness, fallback redirect, and review-date staleness (fails after 45 days).
 - `tools/check_alignment.py` — the version alignment check. Run it after `tools/build.py` and `tools/check.py`: the version string and the change log must agree across README, chronology, manifest, Kissed Frogs slice, built page and service worker.
 - `public/index.html` — the built page.
+- `agent.md` — the rigid rules for editors (human or agent): one PR at a time, preview before deploy, versioning, rollback and hard bans.
 
 ## Rules for editors (human or agent)
 - Every row links our own catalogue record (`https://bucklerfamily.estate/catalogue/?id=<ID>`). A row with no primary record seen says "not checked".
