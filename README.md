@@ -20,7 +20,9 @@ Gift markers: ● recorded as a gift (or for a nominal sum) · ◐ no price stat
 - `public/data/slice-manifest.json` — this webapp's catalogue slice manifest: every catalogue record ID the rows draw from the central catalogue, row and gift-marker counts, and a hash of the slice. The centre stays the catalogue; this slice holds only what pertains to Gifts, with no record text duplicated. The union of all webapp slice manifests is what would reconstruct the centre if it were ever lost.
 
 - `tools/check.py` — the Gifts flywheel check. Run it after every edit: row order, record IDs, gift markers, counts quoted in the interpretation, manifest freshness, fallback redirect, and review-date staleness (fails after 45 days).
+- `tools/check_alignment.py` — the version alignment check. Run it after `tools/build.py` and `tools/check.py`: the version string and the change log must agree across README, chronology, manifest, Kissed Frogs slice, built page and service worker.
 - `public/index.html` — the built page.
+- `agent.md` — the rigid rules for editors (human or agent): one PR at a time, preview before deploy, versioning, rollback and hard bans.
 
 ## Rules for editors (human or agent)
 - Every row links our own catalogue record (`https://bucklerfamily.estate/catalogue/?id=<ID>`). A row with no primary record seen says "not checked".
@@ -29,13 +31,15 @@ Gift markers: ● recorded as a gift (or for a nominal sum) · ◐ no price stat
 - Apex paths only (`https://bucklerfamily.estate/<path>`), never a subdomain. The one exception is the GitHub Pages fallback address above.
 
 - Flywheel: when a catalogue record, reply or note touches a transfer, price, holder or parcel on this page, update the row (or the not-checked list) in the same pass, bump `reviewed_as_of`, rebuild, and run `tools/check.py`. Nothing is live until the rendered page at the deployed address shows it.
+- Brand guideline: follow `cedwyn-brand` GUIDELINE.md (checked v0.1.0, as of 2027-01-01). Record the guideline version and as-of date in each PR. Shared header and footer, day/night theme (`ghf-theme`), glass surfaces that never obstruct, and a labelled modal are required on every preview.
 - Tracking issue: https://github.com/unclehowell/cedwyn/issues/551
 
 ## Change log
 | Version | Date | Change |
 |---|---|---|
-| 0.3.1 | 2026-12-29 | Dashboard lock: gauges and bars only on landing, labels only, all text in modals on selection. |
+| 0.3.2 | 2027-01-01 | Docs only: README change log corrected to match the version history (0.3.1 is dual-DB federation, flag off; 0.3.0 was dashboard lock); version alignment check added; brand guideline v0.1.0 (as of 2027-01-01) recorded and preview rules added to agent.md. No routing, feature or Pages change. |
+| 0.3.1 | 2026-12-29 | Dual central database federation, additive only, flag off: Kissed Frogs quarantine slice beside catalogue slice, source_db/record_status fields in manifest, counts reconciliation. Landing unchanged while flag off. |
+| 0.3.0 | 2026-12-29 | Dashboard lock: gauges and bars only on landing, labels only, all text in modals on selection. |
 | 0.2.0 | 2026-12-29 | Dashboard of land gifted (tiles and bars by kind and recipient, modal rows, info icon); chronology extended to c.1570 with estates left on death: Herbert gift to Vaughan, Vaughan sale to Mathews, Williams of Caerphilly estate to Bute (1870), Alfred Thomas estate to Cardiff Corporation (1927); 1955/1994/VG41 leads labelled. |
 | 0.1.0 | 2026-12-27 | Prepared, not live until rendered page verified: reviewed-as-of date, stale slot count removed, 1877/c.1928 wording corrected, search, slice manifest, client cache, GitHub Pages fallback prepared (not yet enabled), flywheel check. |
 | 0.0.1 | 2026-11-10 | First release (takes slot 56, was coming-soon-56). |
-
