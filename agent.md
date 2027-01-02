@@ -17,8 +17,14 @@ Rigid standard operating procedure for human or agent editors. Only the owner's 
 
 ## Preview before deploy
 - A Cloudflare preview must be presented to the owner before any deploy. Do not deploy on your own.
+- Use a reversible non-production Cloudflare Pages preview deployment on an existing Pages project (Direct Upload, branch is not the production branch). Never deploy to production. Record the preview URL, deployment ID and rollback (delete that deployment) in the PR body.
+- Do not create a new Cloudflare account or put credentials in a file, the repo or chat. Use connected-account tools only.
 - State the preview status in the PR body. If no preview is deployed, say so and say why.
-- A URL is not live until the rendered page at both the apex (`https://bucklerfamily.estate/gifts/`) and the mirror shows the change. A build or a file in git is not proof of a live page.
+- Before the owner relay, verify the externally rendered page on desktop and mobile: shared header, shared footer, day/night theme (`ghf-theme`), dashboard gauges and the labelled modal. A URL is not live until the rendered page at both the apex (`https://bucklerfamily.estate/gifts/`) and the mirror shows the change. A build or a file in git is not proof of a live page.
+
+## Brand guideline
+- Read `unclehowell/cedwyn-brand` GUIDELINE.md before a design or preview change. Check the version and `as-of` date and record them in the PR. Latest checked: v0.1.0, as of 2027-01-01.
+- Follow the design flywheel: glass surfaces that never obstruct, soft two-layer shadows, 16-24 px radii, tiny sans labels, tabular numerals, reduced-motion and reduced-transparency safe. Dashboard landing shows gauges and bars only; detail opens in a labelled modal.
 
 ## Versioning and release
 - Bump the version only for the staged change. Do not add extra bumps unless the scope changes.
@@ -31,6 +37,7 @@ Rigid standard operating procedure for human or agent editors. Only the owner's 
 
 ## Rollback
 - Each PR body must state how to roll back. For docs-only and data-only changes, revert the merge commit on `main` and rebuild. Never rewrite history on `main`.
+- For a preview deployment, roll back by deleting that non-production deployment (Cloudflare Pages deployment ID in the PR body). Production is not changed by a preview.
 
 ## Messaging and Muse
 - Muse is the messenger for this project. Report PR URLs, check output and blockers to Muse on the Gifts tracking issue (`unclehowell/cedwyn-gifts#3`).
